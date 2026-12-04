@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>しゃべるだけ！中学英語30〜40語メーカー【福岡公立入試】</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#040814] text-slate-100 font-sans relative overflow-x-hidden pb-16 antialiased">
+  <!-- 背景グリッド＆アンビエントライト -->
+  <div
+    class="fixed inset-0 opacity-[0.05] pointer-events-none"
+    style="background-image: linear-gradient(to right, #38bdf8 1px, transparent 1px), linear-gradient(to bottom, #38bdf8 1px, transparent 1px); background-size: 42px 42px;"
+  ></div>
+  <div class="fixed -top-40 left-1/2 -translate-x-1/2 w-[44rem] h-[22rem] bg-cyan-500/15 rounded-full blur-[130px] pointer-events-none"></div>
+  <div class="fixed bottom-[-12rem] right-[-8rem] w-[30rem] h-[30rem] bg-rose-500/10 rounded-full blur-[130px] pointer-events-none"></div>
+
+  <!-- メインコンテナ -->
+  <div class="max-w-4xl mx-auto px-4 pt-6 sm:pt-10 relative z-10 space-y-6">
+
+    <!-- ================================================================ -->
+    <!-- ヘッダー                                                          -->
+    <!-- ================================================================ -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800/90 pb-5">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-slate-900/90 border border-cyan-500/35 px-3 py-1 rounded-full mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[11px] font-black tracking-wide text-cyan-300">
+            福岡県公立高校入試・大問4（30〜40語）専用 AI音声コーチ（GAS版）
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+          🎙️ しゃべるだけ！<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-300 to-emerald-300">中学英語30〜40語メーカー</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1.5 font-medium">
+          英語で書けなくてOK。日本語でマイクに話すだけで、中学英語だけの満点英作文に自動変換します。
+        </p>
+      </div>
+
+      <div class="self-start sm:self-end flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          id="btnToggleGasSettings"
+          type="button"
+          class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors"
+        >
+          <span id="gasStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>⚙️ GAS接続設定</span>
+        </button>
+        <button
+          id="btnToggleHistory"
+          type="button"
+          class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors"
+        >
+          <span>🕒</span>
+          <span>マイ英作文履歴 (<span id="historyCount">0</span>)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- GAS API 接続設定パネル（外部HTML＋GAS API分離構成用）               -->
+    <!-- ================================================================ -->
+    <section id="gasSettingsPanel" class="hidden bg-slate-900/95 border border-cyan-400/50 rounded-3xl p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-sm font-black text-cyan-300">
+          ⚙️ GAS API 接続設定（マイク完全動作・外部ホスティング用）
+        </h2>
+        <button
+          id="btnCloseGasSettings"
+          type="button"
+          class="text-xs font-bold text-slate-400 hover:text-white bg-slate-800 px-3 py-1.5 rounded-lg"
+        >
+          閉じる
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        GASで「ウェブアプリ（アクセス権：全員）」としてデプロイしたURLを下に貼り付けて保存してください。<br />
+        <span class="text-slate-400">※生徒配布時は、index.html 内の <code class="text-cyan-300 font-mono">DEFAULT_GAS_API_URL</code> に直接書いておくと全員設定不要で使えます。</span>
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input
+          id="gasUrlInput"
+          type="url"
+          placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+          class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 font-mono"
+        />
+        <button
+          id="btnSaveGasUrl"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs shrink-0 transition-colors"
+        >
+          保存＆接続テスト
+        </button>
+      </div>
+      <div id="gasSettingsFeedback" class="hidden rounded-xl p-3 text-xs font-bold border"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 履歴パネル（折りたたみ）                                           -->
+    <!-- ================================================================ -->
+    <section id="historyPanel" class="hidden bg-slate-900/95 border border-amber-400/40 rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-sm font-black text-amber-300">
+          🕒 これまでに作ったマイ英作文（タップで再表示）
+        </h2>
+        <button
+          id="btnCloseHistory"
+          type="button"
+          class="text-xs font-bold text-slate-400 hover:text-white bg-slate-800 px-3 py-1.5 rounded-lg"
+        >
+          閉じる
+        </button>
+      </div>
+      <div id="historyListContainer" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- STEP 1：お題カード（福岡公立予想24テーマ＋AI追加＋自由お題）         -->
+    <!-- ================================================================ -->
+    <section class="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+            STEP 1
+          </span>
+          <span class="text-sm font-black text-white">今日の入試お題</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnAiNewTopic"
+            type="button"
+            class="inline-flex items-center gap-1.5 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-rose-500 hover:from-violet-400 hover:via-fuchsia-400 hover:to-rose-400 disabled:opacity-60 text-white font-black text-xs px-3.5 py-2.5 rounded-xl transition-all shadow-[0_0_20px_rgba(217,70,239,0.35)]"
+          >
+            <span id="aiTopicSpinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            <span id="aiTopicBtnLabel">✨ AIで福岡入試お題を追加</span>
+          </button>
+          <button
+            id="btnShuffleTopic"
+            type="button"
+            class="inline-flex items-center gap-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-xl transition-all shadow"
+          >
+            <span>🔀</span>
+            <span>別のお題を出す</span>
+          </button>
+          <button
+            id="btnTogglePicker"
+            type="button"
+            class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs px-3 py-2.5 rounded-xl transition-colors"
+          >
+            <span>📚</span>
+            <span id="topicCountLabel">テーマ一覧 (24)</span>
+          </button>
+          <button
+            id="btnToggleCustom"
+            type="button"
+            class="inline-flex items-center gap-1.5 font-bold text-xs px-3 py-2.5 rounded-xl border transition-colors bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200"
+          >
+            <span>✏️</span>
+            <span>自由お題</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- AIお題生成の通知・エラー表示 -->
+      <div id="aiTopicNotice" class="hidden mb-4 rounded-2xl p-3 text-xs font-bold border"></div>
+
+      <!-- テーマ一覧ピッカー -->
+      <div id="topicPickerPanel" class="hidden mb-5 bg-slate-950/90 border border-slate-700 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="categoryTabs" class="flex flex-wrap gap-1.5"></div>
+          <span class="text-[11px] text-fuchsia-300 font-bold">
+            ※カテゴリーを選んで「✨ AIで福岡入試お題を追加」を押すとその分野で新問を作れます
+          </span>
+        </div>
+        <div id="topicGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- 自由お題入力エリア -->
+      <div id="customTopicBox" class="hidden space-y-2">
+        <label for="customTopicInput" class="text-xs font-bold text-amber-300 block">
+          学校や塾の過去問・プリントの問題文をそのまま入力できます：
+        </label>
+        <textarea
+          id="customTopicInput"
+          rows="2"
+          placeholder="例：あなたが一番大切にしている時間とその理由を30語〜40語の英語で書きなさい。"
+          class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-2xl p-3.5 text-sm text-white placeholder-slate-500"
+        ></textarea>
+      </div>
+
+      <!-- プリセット＆AIお題表示エリア -->
+      <div id="presetTopicBox" class="space-y-4">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="topicIdBadge" class="text-[11px] font-mono font-black px-2 py-0.5 rounded bg-slate-800 text-cyan-300">
+              THEME #1
+            </span>
+            <span id="topicCatBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+              地元・紹介
+            </span>
+            <span id="topicRankBadge" class="text-[11px] font-black px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">
+              超頻出
+            </span>
+          </div>
+          <h2 id="topicTitle" class="text-lg sm:text-xl font-black text-white mb-2"></h2>
+          <p id="topicQuestion" class="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium"></p>
+        </div>
+
+        <!-- 発想ヒント＆お手本語りかけ -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            id="btnToggleHints"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 px-3.5 py-2.5 rounded-xl transition-colors"
+          >
+            <span>💡</span>
+            <span id="hintBtnLabel">日本語でも浮かばないときは？（発想ヒントを見る）</span>
+          </button>
+
+          <button
+            id="btnUseSampleJp"
+            type="button"
+            class="text-xs font-bold text-slate-400 hover:text-cyan-300 underline transition-colors px-2 py-1.5"
+          >
+            💬 お手本の日本語語りかけを試す
+          </button>
+        </div>
+
+        <div id="hintsPanel" class="hidden bg-amber-950/30 border border-amber-500/40 rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-black text-amber-300">
+            💡 こんな切り口から1つ選んで、自分の言葉でマイクに話してみよう！
+          </div>
+          <ul id="hintsList" class="space-y-1.5"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- STEP 2：日本語マイク音声入力＆テキスト編集エリア                    -->
+    <!-- ================================================================ -->
+    <section class="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-400 via-pink-500 to-amber-400"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/30">
+            STEP 2
+          </span>
+          <span class="text-sm font-black text-white">日本語でマイクに向かって答える</span>
+        </div>
+
+        <!-- 中学英語レベル切替 -->
+        <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1">
+          <button
+            id="btnLevelEasy"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-all text-slate-400 hover:text-white"
+          >
+            中1〜中2中心（超かんたん）
+          </button>
+          <button
+            id="btnLevelStandard"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-all bg-cyan-500 text-slate-950"
+          >
+            中学全範囲（満点標準）
+          </button>
+        </div>
+      </div>
+
+      <!-- 巨大マイクボタン＋録音ステータス -->
+      <div class="flex flex-col items-center justify-center py-5 mb-5 bg-slate-950/70 border border-slate-800/90 rounded-2xl px-4">
+        <button
+          id="btnMic"
+          type="button"
+          class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center transition-all duration-300 shadow-2xl bg-gradient-to-br from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 hover:scale-105 shadow-[0_0_35px_rgba(34,211,238,0.35)]"
+        >
+          <span id="micPing" class="hidden absolute inset-0 rounded-full border-4 border-rose-400 animate-ping opacity-60 pointer-events-none"></span>
+          <span id="micIcon" class="text-3xl sm:text-4xl mb-1 leading-none">🎙️</span>
+          <span id="micBtnLabel" class="text-[11px] font-black tracking-wider">日本語で話す</span>
+        </button>
+
+        <div class="mt-4 text-center max-w-lg space-y-2">
+          <p id="micStatusText" class="text-xs text-slate-400 leading-relaxed">
+            マイクを押して「私は〜がいいと思います。理由は…」のように気軽に話してみてください！
+          </p>
+          <p id="interimBox" class="hidden text-xs text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 px-3 py-1.5 rounded-lg"></p>
+        </div>
+      </div>
+
+      <!-- 日本語テキスト確認＆手直し欄 -->
+      <div class="space-y-2 mb-5">
+        <div class="flex items-center justify-between">
+          <label for="japaneseInput" class="text-xs font-bold text-slate-300">
+            📝 あなたの日本語の答え（声で入った文字を自由に修正・追記できます）
+          </label>
+          <button
+            id="btnClearJp"
+            type="button"
+            class="hidden text-xs font-bold text-slate-400 hover:text-rose-400 px-2 py-1"
+          >
+            ↺ クリア
+          </button>
+        </div>
+        <textarea
+          id="japaneseInput"
+          rows="3"
+          placeholder="ここにマイクで話した日本語が入ります（キーボードで直接打ってもOKです！）"
+          class="w-full bg-slate-950 border-2 border-slate-800 focus:border-cyan-400/80 focus:outline-none rounded-2xl p-4 text-sm sm:text-base text-white placeholder-slate-600 leading-relaxed transition-colors"
+        ></textarea>
+      </div>
+
+      <!-- エラー表示ボックス -->
+      <div id="errorBox" class="hidden mb-4 bg-rose-950/60 border border-rose-500/60 text-rose-200 rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
+
+      <!-- 変換実行ボタン -->
+      <button
+        id="btnGenerate"
+        type="button"
+        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 via-sky-500 to-emerald-500 hover:from-cyan-400 hover:via-sky-400 hover:to-emerald-400 disabled:opacity-60 text-slate-950 font-black text-sm sm:text-lg shadow-[0_0_30px_rgba(34,211,238,0.3)] transition-all flex items-center justify-center gap-2.5"
+      >
+        <span id="genSpinner" class="hidden w-5 h-5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></span>
+        <span id="genBtnText">✨ 中学英語だけで【30〜40語】の英作文に変換する →</span>
+      </button>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- STEP 3：完成した30〜40語 中学英語＆和文和訳解説                     -->
+    <!-- ================================================================ -->
+    <section id="resultSection" class="hidden space-y-5">
+      <div class="bg-slate-900/90 backdrop-blur-xl border-2 border-emerald-400/50 rounded-3xl p-5 sm:p-7 shadow-[0_0_45px_rgba(16,185,129,0.16)] relative overflow-hidden space-y-5">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400"></div>
+
+        <!-- ヘッダー＆厳密語数バッジ -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              STEP 3
+            </span>
+            <h2 class="text-lg sm:text-xl font-black text-white">
+              ✨ 中学英語・完成英作文
+            </h2>
+          </div>
+
+          <span
+            id="wordCountBadge"
+            class="font-mono text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-full border bg-emerald-500/20 border-emerald-400 text-emerald-300"
+          >
+            35 語（30〜40語クリア！）
+          </span>
+        </div>
+
+        <!-- コーチからの褒めコメント -->
+        <div class="bg-cyan-950/40 border border-cyan-500/30 rounded-2xl px-4 py-3 text-xs sm:text-sm text-cyan-100 font-bold flex items-start gap-2.5">
+          <span class="text-base shrink-0">🏆</span>
+          <span id="encouragementText"></span>
+        </div>
+
+        <!-- 完成英文ボックス -->
+        <div class="bg-slate-950 border border-slate-700/90 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div id="essayDisplay" class="text-lg sm:text-2xl font-bold text-white leading-relaxed tracking-wide"></div>
+
+          <div class="border-t border-slate-800 pt-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <span class="text-[11px] font-mono font-bold text-slate-500 block mb-1">日本語訳</span>
+            <p id="jpTranslationText"></p>
+          </div>
+
+          <!-- 音読・暗記・コピーアクションバー -->
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button
+              id="btnSpeakNormal"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-black text-xs transition-all bg-emerald-500 hover:bg-emerald-400 text-slate-950"
+            >
+              🔊 英語を聴く（標準）
+            </button>
+            <button
+              id="btnSpeakSlow"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs border transition-all bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200"
+            >
+              🐢 ゆっくり聴く (0.72x)
+            </button>
+            <button
+              id="btnToggleCloak"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs border transition-all bg-slate-900 hover:bg-slate-800 border-slate-700 text-amber-300"
+            >
+              🙈 穴埋め暗記モード
+            </button>
+            <button
+              id="btnCopyEssay"
+              type="button"
+              class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition-colors"
+            >
+              📋 コピー
+            </button>
+          </div>
+        </div>
+
+        <!-- 「和文和訳」変換ステップ可視化 -->
+        <div class="bg-slate-950/80 border border-amber-500/35 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="text-xs font-mono font-black text-amber-300 tracking-wider">
+            🧠 SECRET TECHNIQUE // こうやって簡単な中学英語に変えたよ！（和文和訳）
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[11px] font-bold text-slate-400 block mb-1">① あなたが話した日本語</span>
+              <p id="origJpText" class="text-slate-200 leading-relaxed"></p>
+            </div>
+            <div class="bg-amber-950/25 border border-amber-500/30 rounded-xl p-3.5">
+              <span class="text-[11px] font-bold text-amber-300 block mb-1">② 中学英語に直しやすい日本語へ変換</span>
+              <p id="simplifiedJpText" class="text-amber-100 font-bold leading-relaxed"></p>
+            </div>
+          </div>
+          <ul id="conversionTipsList" class="space-y-1.5 pt-1"></ul>
+        </div>
+
+        <!-- 使われた中学文法ポイント -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-mono font-black text-cyan-300 tracking-wider">
+            📚 使われた中学英語の武器（本番でもそのまま使える！）
+          </div>
+          <div id="grammarPointsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- アプリケーションロジック（Vanilla JS・GAS google.script.run対応）    -->
+  <!-- ================================================================== -->
+  <script>
+    // --- 福岡県公立入試 予想お題データベース（24テーマ＋日本語発想ヒント付き） ---
+    const ESSAY_TOPICS = [
+      {
+        id: 1,
+        category: '地元・紹介',
+        badge: '超頻出',
+        title: '外国人に紹介したい福岡（地元）のおすすめスポット',
+        question: '外国からの旅行者に、あなたの住む福岡（または地元）のおすすめの場所を1つ紹介し、その魅力を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '糸島：海がとてもきれいで、夕日や美味しい食べ物が楽しめる',
+          '太宰府天満宮：古い歴史があり、学問の神様で有名。梅ヶ枝餅も美味しい',
+          '大濠公園：大きな池があって散歩に最高。近くに美術館もある'
+        ],
+        sampleSpokenJp: '福岡の糸島がおすすめです。まず、海がとてもきれいで夏は泳いだり夕日を見たりできます。それに、新鮮な魚やスイーツも美味しいです。ぜひ糸島に遊びに来てほしいです。'
+      },
+      {
+        id: 2,
+        category: '賛成・反対',
+        badge: '最新トレンド',
+        title: '授業でのタブレット・AI活用について',
+        question: '学校の授業や勉強でタブレット端末やAIを使うことについて、あなたの意見と理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '賛成：知らない単語をすぐ調べられる／友達と意見を簡単に共有できる',
+          '反対（紙派）：手で書いた方がスペルを覚えやすい／画面を見すぎると目が疲れる'
+        ],
+        sampleSpokenJp: '勉強にタブレットを使うのはすごく良いと思います。理由は2つあって、1つ目は分からない英単語をすぐに調べられるからです。2つ目は、いつでも簡単に復習ができるからです。'
+      },
+      {
+        id: 3,
+        category: 'SDGs・社会',
+        badge: '超頻出',
+        title: '食品ロス（食べ残し）を減らすためにできること',
+        question: 'まだ食べられる食品が捨てられる「食品ロス」を減らすために、私たちにできることを2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '家では：食べきれる量だけ買う／買い物前に冷蔵庫の中を確認する',
+          '学校では：給食をお皿に残さず全部食べる／食べ物を大切にする意識を持つ'
+        ],
+        sampleSpokenJp: '食品ロスを減らすために、まず買い物に行く前に冷蔵庫をチェックして、食べきれる分だけ買うべきだと思います。次に、学校でも家でもお皿の食べ物を全部食べきるようにしたいです。'
+      },
+      {
+        id: 4,
+        category: 'SDGs・社会',
+        badge: '超頻出',
+        title: '海のプラスチックごみを減らすためにできること',
+        question: '海や自然を守るために、プラスチックごみを減らす工夫として私たちにできることを2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '買い物のときにエコバッグを持っていく（レジ袋をもらわない）',
+          'ペットボトルを買わずに自分の水筒（マイボトル）を持ち歩く',
+          '地域のゴミ拾いイベントに参加して町や海をきれいにする'
+        ],
+        sampleSpokenJp: '海を守るためにプラスチックごみを減らすことは大切です。まず、お店で買い物をするときにエコバッグを持っていくべきです。次に、ペットボトルを買わずに自分の水筒を使いたいです。'
+      },
+      {
+        id: 5,
+        category: '学校生活',
+        badge: '定番',
+        title: '中学校で一番好きな教科とその理由',
+        question: 'あなたが一番好きな教科は何ですか。その理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '英語：ALTの先生との授業が楽しい／将来世界中の人と話せるようになりたい',
+          '体育：友達と体を動かすと元気が出る／スポーツを通して協力できる',
+          '理科：実験が面白い／自然や宇宙の仕組みを知るのが好き'
+        ],
+        sampleSpokenJp: '一番好きな教科は英語です。1つ目の理由は、ALTの先生とゲームをしたり話したりする授業が楽しいからです。2つ目は、英語を話せると世界中の人と友達になれると思うからです。'
+      },
+      {
+        id: 6,
+        category: '賛成・反対',
+        badge: '定番',
+        title: '紙の本 vs 電子書籍（どちらが好きか）',
+        question: '紙の本と電子書籍では、あなたはどちらが好きですか。理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '紙の本：画面より目に優しい／ページに直接メモや線が書ける',
+          '電子書籍：タブレット1台で何百冊も持ち運べる／知らない言葉をすぐ調べられる'
+        ],
+        sampleSpokenJp: '電子書籍より紙の本の方が好きです。まず、タブレットの明るい画面よりも紙の方が目に優しいからです。それに、勉強しながらページに簡単にメモを書けるのもいいところです。'
+      },
+      {
+        id: 7,
+        category: '多文化共生',
+        badge: '最新トレンド',
+        title: '外国から来た人々と共に暮らしやすい町にするために',
+        question: 'さまざまな国の人々が共に暮らしやすい社会を作るために、中学生にできることを2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '相手の国の文化や習慣を尊重して知ろうとする',
+          '困っている人がいたら笑顔で簡単な英語ややさしい日本語で話しかける',
+          '地域のイベントに一緒に参加して友達になる'
+        ],
+        sampleSpokenJp: '外国の人と暮らしやすい町にするために、まずお互いの文化や習慣を大切にすべきだと思います。また、道に迷っている外国人がいたら、簡単な英語や笑顔で親切に助けてあげたいです。'
+      },
+      {
+        id: 8,
+        category: '地元・紹介',
+        badge: '定番',
+        title: '外国人にすすめたい日本の食べ物',
+        question: '日本を訪れる外国の人におすすめしたい日本の食べ物を1つ選び、その魅力を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '豚骨ラーメン：福岡で超有名でスープがとても美味しい／安くて気軽に食べられる',
+          '寿司：新鮮な魚が使われていて健康的／種類がたくさんある',
+          'カレーライス：子どもから大人まで人気／野菜とお肉が一度に食べられる'
+        ],
+        sampleSpokenJp: '外国の旅行者に福岡のラーメンをおすすめしたいです。まず、スープがとても美味しくて種類もたくさんあります。それに、安くてお店も多いので旅行中でも気軽に楽しめますよ。'
+      },
+      {
+        id: 9,
+        category: '将来・目標',
+        badge: '定番',
+        title: '高校生活で挑戦してみたいこと',
+        question: '高校生になったら挑戦してみたいことと、その理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '新しい部活動：友達をたくさん作りたい／体力をつけたい',
+          '留学・国際交流：英語をもっと上手に話したい／外国の文化を学びたい',
+          'ボランティア：地域の人の役に立ちたい／色々な世代の人と話したい'
+        ],
+        sampleSpokenJp: '高校に入ったら英語の部活動に挑戦したいです。まず、毎日英語を話す練習をして上手になりたいからです。それに、外国の文化を学んで将来は海外に友達を作りたいです。'
+      },
+      {
+        id: 10,
+        category: '賛成・反対',
+        badge: '定番',
+        title: '学校の制服は必要か？（制服 vs 私服）',
+        question: '中学校や高校に制服は必要だと思いますか。あなたの意見と理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '制服に賛成：毎朝何を着るか迷わなくて時間が節約できる／みんな同じで一体感がある',
+          '私服に賛成：好きな服を着て自分らしさを表現できる／季節に合わせて調整しやすい'
+        ],
+        sampleSpokenJp: '学校の制服は必要だと思います。1つ目は、毎朝どの服を着ようか選ばなくていいので楽だからです。2つ目は、みんな同じ制服を着ると学校の一体感を感じられるからです。'
+      },
+      {
+        id: 11,
+        category: '生活・健康',
+        badge: '頻出',
+        title: '健康を保つために毎日心がけるべきこと',
+        question: '私たちが健康を保つために、毎日心がけるべき習慣を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '早寝早起きをして十分な睡眠をとる／毎日朝ごはんを食べる',
+          '野菜をたっぷり食べる／毎日散歩やスポーツなどの軽い運動をする'
+        ],
+        sampleSpokenJp: '健康でいるためには毎日の習慣が大切だと思います。まず、毎日朝ごはんと野菜をしっかり食べるべきです。次に、早く寝てたっぷり睡眠をとり、少し運動することも大事です。'
+      },
+      {
+        id: 12,
+        category: 'SDGs・社会',
+        badge: '頻出',
+        title: '地震などの自然災害に備えてできること',
+        question: '地震や大雨などの自然災害に備えて、私たちが日頃からできることを2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '家に水・食料・懐中電灯などを準備しておく',
+          '家族で安全な避難場所や集合場所を話し合っておく',
+          '学校や地域の防災訓練に真剣に参加する'
+        ],
+        sampleSpokenJp: '日本は地震が多いので災害への備えがとても大切です。まず、家に水や食べ物、懐中電灯を用意しておくべきです。次に、もしもの時にどこへ逃げるか家族と話し合っておく必要があります。'
+      },
+      {
+        id: 13,
+        category: '地元・紹介',
+        badge: '定番',
+        title: '外国人におすすめしたい日本の季節',
+        question: '外国からの旅行者におすすめしたい日本の季節を1つ選び、その理由や楽しみ方を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '春：桜がとてもきれいで花見が楽しめる／暖かくて観光しやすい',
+          '秋：紅葉が美しい／りんごや魚など美味しい食べ物がたくさんある',
+          '夏：浴衣を着て夏祭りや花火を楽しめる'
+        ],
+        sampleSpokenJp: '外国の人には日本の春が一番おすすめです。まず、4月にはあちこちの公園でとてもきれいな桜を見てお花見ができます。それに、天気が暖かくて歩きやすいので観光にぴったりです。'
+      },
+      {
+        id: 14,
+        category: '学校生活',
+        badge: '定番',
+        title: '新入生におすすめしたい部活動',
+        question: '春に入学する新入生に、おすすめの部活動を1つ紹介し、その魅力を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '運動部：体が強くなり健康になれる／仲間と協力して試合に出るのが楽しい',
+          '文化部：自分の好きな作品をじっくり作れる／先輩が優しくてリラックスできる'
+        ],
+        sampleSpokenJp: '新入生にバスケットボール部をおすすめします。まず、放課後にみんなで練習すると健康で強くなれます。それに、他の学年の人とも仲良くなれて素晴らしい友達ができます。ぜひ見学に来てください。'
+      },
+      {
+        id: 15,
+        category: '生活・健康',
+        badge: '定番',
+        title: '理想の休日の過ごし方',
+        question: 'あなたは休日をどのように過ごすのが一番好きですか。理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '外で遊ぶ派：公園でスポーツをするとストレス解消になる／友達と話すと元気になる',
+          '家でのんびり派：ゆっくり本を読んだり音楽を聴いたりして休める／家族と過ごせる'
+        ],
+        sampleSpokenJp: '休日は友達と外で過ごすのが一番好きです。まず、公園でサッカーをしたり自転車に乗ったりするとすごくリラックスできます。それに、友達と一緒に笑って話すと次の週も頑張れます。'
+      },
+      {
+        id: 16,
+        category: '賛成・反対',
+        badge: '定番',
+        title: '中学生がスマートフォンを持つことについて',
+        question: '中学生がスマートフォンを持つことは良いことだと思いますか。意見と理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          'ルールがあれば賛成：緊急時に親と連絡できる／英語の勉強や調べものに便利',
+          '反対：使いすぎて勉強や睡眠の時間が減ってしまう／SNSのトラブルが心配'
+        ],
+        sampleSpokenJp: 'ルールを守れば中学生がスマホを持つのは良いことだと思います。1つ目は、緊急のときに両親へすぐ連絡できるからです。2つ目は、英語の発音を聴いたり単語を調べたりして勉強に役立つからです。'
+      },
+      {
+        id: 17,
+        category: '学校生活',
+        badge: '定番',
+        title: '中学校生活で一番印象に残っている思い出',
+        question: 'あなたの中学校生活で一番の思い出は何ですか。その出来事と感想を30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '合唱コンクール：最初は難しかったけど毎日練習した／本番で心が1つになった',
+          '体育祭：みんなでリレーを応援した／クラスが仲良くなった',
+          '修学旅行：京都や奈良のお寺を見た／友達と夜まで話して楽しかった'
+        ],
+        sampleSpokenJp: '中学で一番の思い出は去年の合唱コンクールです。最初はみんなで上手に歌うのが難しかったです。でも毎日放課後に一生懸命練習して、本番のステージで歌い終えたときはとても誇らしかったです。'
+      },
+      {
+        id: 18,
+        category: 'SDGs・社会',
+        badge: '頻出',
+        title: '地域の高齢者を助けるためにできること',
+        question: '地域の高齢者の方々を助けるために、私たち中学生にできることを2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          'バスや電車で席を譲る／重い荷物を持っていたら手伝う',
+          '道で会ったら明るく挨拶をする／スマホの使い方を優しく教えてあげる'
+        ],
+        sampleSpokenJp: '地域の高齢の方を助けるために、まずバスや電車に乗ったときは進んで席を譲るべきです。次に、道で会ったら笑顔で挨拶したり、重い荷物を持っていたら運ぶのを手伝ったりできます。'
+      },
+      {
+        id: 19,
+        category: '賛成・反対',
+        badge: '定番',
+        title: '図書館で勉強する vs 家で勉強する',
+        question: '勉強する場所として、図書館と家のどちらが良いと思いますか。理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '図書館派：とても静かでスマホやテレビを見ずに集中できる／周りの頑張りに刺激を受ける',
+          '家派：移動時間がかからない／わからない時にすぐ休憩したりおやつを食べたりできる'
+        ],
+        sampleSpokenJp: '家よりも図書館で勉強する方が良いと思います。まず、図書館はとても静かなのでテレビやゲームの誘惑がなく集中できます。それに、他の人も一生懸命勉強しているのを見るとやる気が出ます。'
+      },
+      {
+        id: 20,
+        category: '将来・目標',
+        badge: '定番',
+        title: '英語を学ぶことが大切な理由',
+        question: 'あなたはなぜ英語を学ぶことが大切だと思いますか。理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '日本に来る外国人観光客を英語で案内して助けられる',
+          '世界のニュースや異なる文化を深く知ることができる',
+          '将来の仕事の選択肢が広がる・海外に友達ができる'
+        ],
+        sampleSpokenJp: '私たちの将来にとって英語を学ぶことはとても大切です。まず、福岡にもたくさん来る外国人観光客を英語で助けてあげられます。それに、世界中の人と話して違う文化を学ぶこともできます。'
+      },
+      {
+        id: 21,
+        category: 'SDGs・社会',
+        badge: '頻出',
+        title: 'エネルギー（電気・水）を節約するために家庭でできること',
+        question: '地球環境を守るために、電気や水などのエネルギーを節約する方法を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '部屋を出るときはこまめに電気やテレビを消す',
+          '歯を磨くあいだは水を止める／エアコンの温度を適切に設定する'
+        ],
+        sampleSpokenJp: '地球を守るために家でエネルギーを節約することは大切です。まず、部屋を出るときは必ず電気を消すべきです。次に、歯を磨いているあいだは水道を止めて水を大切に使うことができます。'
+      },
+      {
+        id: 22,
+        category: '賛成・反対',
+        badge: '最新トレンド',
+        title: 'ロボットやAIが人間の仕事を助ける未来について',
+        question: 'これからロボットやAIが人間の仕事を助ける場面が増えます。このことについてどう思うか、理由を2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '良いと思う：危険な仕事や重い作業を安全に代わりにしてくれる／時間が節約できて家族と過ごせる',
+          '心配な点もある：人の仕事が減るかもしれない／人にしかできない優しさが大切'
+        ],
+        sampleSpokenJp: 'ロボットやAIが人間の仕事を助けるのは未来にとって良いことだと思います。まず、ロボットは人の代わりに危険な仕事を安全にできます。それに、時間が節約できるので家族と過ごす時間が増えます。'
+      },
+      {
+        id: 23,
+        category: '地元・紹介',
+        badge: '定番',
+        title: '外国人に知ってほしい日本のマナー・文化',
+        question: '日本を訪れる外国の人に知っておいてほしい日本のマナーや文化を1つ選び、30語〜40語の英語で説明しなさい。',
+        jpHints: [
+          '電車のマナー：車内では静かにし、電話で話さない（みんなが快適に過ごせる）',
+          '家のマナー：玄関で靴を脱ぐ（部屋を清潔に保つため）',
+          '食事のマナー：「いただきます」と言って食べ物と作ってくれた人に感謝する'
+        ],
+        sampleSpokenJp: '外国の旅行者に日本の電車のマナーを知ってほしいです。日本では電車の中でみんな静かにして、携帯電話で話しません。全員が気持ちよく電車に乗れるようにするためです。これを知っていると旅がもっと快適になりますよ。'
+      },
+      {
+        id: 24,
+        category: '学校生活',
+        badge: '頻出',
+        title: 'みんなが楽しく通える学校にするためにできること',
+        question: '誰もが安心して楽しく過ごせる学校を作るために、私たちにできることを2つ含めて30語〜40語の英語で書きなさい。',
+        jpHints: [
+          '毎朝クラスメートや先生に笑顔で元気に挨拶する',
+          '困っている人や1人で寂しそうな人がいたら親切に話しかける',
+          '人の話を最後までしっかり聞いて意見を尊重する'
+        ],
+        sampleSpokenJp: 'みんなが楽しい学校にするために、毎日小さなことから始めたいです。まず、クラスメートに笑顔で挨拶して相手の話をよく聞くべきです。また、もし誰かが寂しそうにしていたら優しく話しかけたいです。'
+      }
+    ];
+
+    const TOPIC_CATEGORIES = ['すべて', '地元・紹介', '賛成・反対', 'SDGs・社会', '学校生活', '生活・健康', '将来・目標', '多文化共生'];
+    const STORAGE_KEY = 'fukuoka_voice_essay_history_v1';
+    const AI_TOPICS_STORAGE_KEY = 'fukuoka_voice_ai_topics_v1';
+    const GAS_URL_STORAGE_KEY = 'fukuoka_voice_gas_api_url_v2';
+
+    // ★新しい GAS ウェブアプリURLを設定済み（そのまま GitHub Pages 等に公開して使えます）
+    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwuJwwTJjdda3VZLiENSky1IlbGqBtkzYn74AGhklfkmWH5pmm1F5XB7bHCf0-9UrcA/exec';
+
+    // --- アプリ状態管理 ---
+    const state = {
+      selectedCategory: 'すべて',
+      topicMode: 'preset', // 'preset' | 'custom'
+      currentTopicId: 1,
+      aiTopics: [],
+      isGeneratingTopic: false,
+      showHints: false,
+      levelStyle: 'standard', // 'easy' | 'standard'
+      isListening: false,
+      isGenerating: false,
+      result: null,
+      cloakMode: false,
+      revealedWordIdxs: {},
+      isSpeaking: false,
+      speakingRate: 0.92,
+      historyList: []
+    };
+
+    let recognition = null;
+    let interimBuffer = '';
+
+    // --- DOM要素の参照 ---
+    const el = {
+      btnToggleGasSettings: document.getElementById('btnToggleGasSettings'),
+      btnCloseGasSettings: document.getElementById('btnCloseGasSettings'),
+      gasStatusDot: document.getElementById('gasStatusDot'),
+      gasSettingsPanel: document.getElementById('gasSettingsPanel'),
+      gasUrlInput: document.getElementById('gasUrlInput'),
+      btnSaveGasUrl: document.getElementById('btnSaveGasUrl'),
+      gasSettingsFeedback: document.getElementById('gasSettingsFeedback'),
+
+      btnToggleHistory: document.getElementById('btnToggleHistory'),
+      btnCloseHistory: document.getElementById('btnCloseHistory'),
+      historyCount: document.getElementById('historyCount'),
+      historyPanel: document.getElementById('historyPanel'),
+      historyListContainer: document.getElementById('historyListContainer'),
+
+      btnAiNewTopic: document.getElementById('btnAiNewTopic'),
+      aiTopicSpinner: document.getElementById('aiTopicSpinner'),
+      aiTopicBtnLabel: document.getElementById('aiTopicBtnLabel'),
+      aiTopicNotice: document.getElementById('aiTopicNotice'),
+      btnShuffleTopic: document.getElementById('btnShuffleTopic'),
+      btnTogglePicker: document.getElementById('btnTogglePicker'),
+      topicCountLabel: document.getElementById('topicCountLabel'),
+      btnToggleCustom: document.getElementById('btnToggleCustom'),
+      topicPickerPanel: document.getElementById('topicPickerPanel'),
+      categoryTabs: document.getElementById('categoryTabs'),
+      topicGrid: document.getElementById('topicGrid'),
+      customTopicBox: document.getElementById('customTopicBox'),
+      customTopicInput: document.getElementById('customTopicInput'),
+      presetTopicBox: document.getElementById('presetTopicBox'),
+      topicIdBadge: document.getElementById('topicIdBadge'),
+      topicCatBadge: document.getElementById('topicCatBadge'),
+      topicRankBadge: document.getElementById('topicRankBadge'),
+      topicTitle: document.getElementById('topicTitle'),
+      topicQuestion: document.getElementById('topicQuestion'),
+      btnToggleHints: document.getElementById('btnToggleHints'),
+      hintBtnLabel: document.getElementById('hintBtnLabel'),
+      btnUseSampleJp: document.getElementById('btnUseSampleJp'),
+      hintsPanel: document.getElementById('hintsPanel'),
+      hintsList: document.getElementById('hintsList'),
+
+      btnLevelEasy: document.getElementById('btnLevelEasy'),
+      btnLevelStandard: document.getElementById('btnLevelStandard'),
+      btnMic: document.getElementById('btnMic'),
+      micPing: document.getElementById('micPing'),
+      micIcon: document.getElementById('micIcon'),
+      micBtnLabel: document.getElementById('micBtnLabel'),
+      micStatusText: document.getElementById('micStatusText'),
+      interimBox: document.getElementById('interimBox'),
+      japaneseInput: document.getElementById('japaneseInput'),
+      btnClearJp: document.getElementById('btnClearJp'),
+      errorBox: document.getElementById('errorBox'),
+      btnGenerate: document.getElementById('btnGenerate'),
+      genSpinner: document.getElementById('genSpinner'),
+      genBtnText: document.getElementById('genBtnText'),
+
+      resultSection: document.getElementById('resultSection'),
+      wordCountBadge: document.getElementById('wordCountBadge'),
+      encouragementText: document.getElementById('encouragementText'),
+      essayDisplay: document.getElementById('essayDisplay'),
+      jpTranslationText: document.getElementById('jpTranslationText'),
+      btnSpeakNormal: document.getElementById('btnSpeakNormal'),
+      btnSpeakSlow: document.getElementById('btnSpeakSlow'),
+      btnToggleCloak: document.getElementById('btnToggleCloak'),
+      btnCopyEssay: document.getElementById('btnCopyEssay'),
+      origJpText: document.getElementById('origJpText'),
+      simplifiedJpText: document.getElementById('simplifiedJpText'),
+      conversionTipsList: document.getElementById('conversionTipsList'),
+      grammarPointsGrid: document.getElementById('grammarPointsGrid')
+    };
+
+    // --- ユーティリティ関数 ---
+    function isInsideGas() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function getGasApiUrl() {
+      try {
+        const saved = (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+        if (saved) return saved;
+      } catch (e) {}
+      return (DEFAULT_GAS_API_URL || '').trim();
+    }
+
+    function updateGasConnectionBadge() {
+      if (isInsideGas()) {
+        el.btnToggleGasSettings.classList.add('hidden');
+        return;
+      }
+      const url = getGasApiUrl();
+      el.gasUrlInput.value = url;
+      if (url) {
+        el.gasStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else {
+        el.gasStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      }
+    }
+
+    function showGasFeedback(msg, isError) {
+      if (!msg) {
+        el.gasSettingsFeedback.classList.add('hidden');
+        el.gasSettingsFeedback.textContent = '';
+        return;
+      }
+      el.gasSettingsFeedback.classList.remove('hidden');
+      el.gasSettingsFeedback.className = isError
+        ? 'rounded-xl p-3 text-xs font-bold border bg-rose-950/60 border-rose-500/60 text-rose-200'
+        : 'rounded-xl p-3 text-xs font-bold border bg-emerald-950/60 border-emerald-500/60 text-emerald-200';
+      el.gasSettingsFeedback.textContent = msg;
+    }
+
+    /**
+     * GAS バックエンド呼び出し統一関数
+     * - GAS内で開いたとき：google.script.run を使用
+     * - 外部サイト（GitHub Pages等）で開いたとき：GAS WebアプリURLへ POST (CORS回避: text/plain)
+     */
+    async function callGasBackend(action, params) {
+      if (isInsideGas()) {
+        return new Promise(function (resolve, reject) {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject);
+
+          if (action === 'generateEssay') {
+            runner.generateEssayFromJapanese(params);
+          } else if (action === 'generateTopic') {
+            runner.generateFukuokaExamTopic(params);
+          } else if (action === 'getSavedAiTopics') {
+            runner.getSavedAiTopics();
+          } else {
+            resolve({ success: true, message: 'GAS内部モードで動作中です。' });
+          }
+        });
+      }
+
+      const apiUrl = getGasApiUrl();
+      if (!apiUrl) {
+        throw new Error('GAS_URL_NOT_SET');
+      }
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify({
+          action: action,
+          params: params || {}
+        }),
+        redirect: 'follow'
+      });
+
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status + ' エラーが発生しました。GASのデプロイ設定（アクセス権：全員）をご確認ください。');
+      }
+
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch (parseErr) {
+        throw new Error('GASからJSONではない応答が返りました。URLが「/exec」で終わる最新デプロイURLか、アクセス権が「全員」になっているかご確認ください。');
+      }
+    }
+
+    function getAllTopics() {
+      return state.aiTopics.concat(ESSAY_TOPICS);
+    }
+
+    function getCurrentTopic() {
+      const all = getAllTopics();
+      return all.find(t => t.id === state.currentTopicId) || ESSAY_TOPICS[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        el.errorBox.classList.add('hidden');
+        el.errorBox.textContent = '';
+        return;
+      }
+      el.errorBox.classList.remove('hidden');
+      el.errorBox.textContent = '⚠ ' + msg;
+    }
+
+    function showAiTopicNotice(msg, isError) {
+      if (!msg) {
+        el.aiTopicNotice.classList.add('hidden');
+        el.aiTopicNotice.textContent = '';
+        return;
+      }
+      el.aiTopicNotice.classList.remove('hidden');
+      el.aiTopicNotice.className = isError
+        ? 'mb-4 rounded-2xl p-3 text-xs font-bold border bg-rose-950/60 border-rose-500/60 text-rose-200'
+        : 'mb-4 rounded-2xl p-3 text-xs font-bold border bg-fuchsia-950/50 border-fuchsia-400/50 text-fuchsia-200';
+      el.aiTopicNotice.textContent = msg;
+    }
+
+    function loadAiTopicsLocal() {
+      try {
+        const raw = localStorage.getItem(AI_TOPICS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.aiTopics = parsed;
+        }
+      } catch (e) {
+        state.aiTopics = [];
+      }
+    }
+
+    function saveAiTopicsLocal() {
+      try {
+        localStorage.setItem(AI_TOPICS_STORAGE_KEY, JSON.stringify(state.aiTopics.slice(0, 40)));
+      } catch (e) {}
+    }
+
+    function syncAiTopicsFromServer() {
+      if (!isInsideGas() && !getGasApiUrl()) return;
+      callGasBackend('getSavedAiTopics', {})
+        .then(function (res) {
+          if (!res || !res.success || !Array.isArray(res.data) || res.data.length === 0) return;
+          const existingIds = {};
+          const merged = [];
+          res.data.concat(state.aiTopics).forEach(function (t) {
+            if (!t || !t.title || existingIds[t.id]) return;
+            existingIds[t.id] = true;
+            merged.push(t);
+          });
+          state.aiTopics = merged.slice(0, 40);
+          saveAiTopicsLocal();
+          renderTopicPicker();
+          renderCurrentTopic();
+        })
+        .catch(function () {});
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.historyList = parsed;
+        }
+      } catch (e) {
+        state.historyList = [];
+      }
+      renderHistory();
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.historyList.slice(0, 20)));
+      } catch (e) {}
+    }
+
+    function updateClearButtonVisibility() {
+      const hasVal = el.japaneseInput.value.trim().length > 0;
+      el.btnClearJp.classList.toggle('hidden', !hasVal);
+    }
+
+    // --- レンダリング関数群 ---
+    function renderCurrentTopic() {
+      const topic = getCurrentTopic();
+      const allCount = getAllTopics().length;
+      el.topicCountLabel.textContent = 'テーマ一覧 (' + allCount + ')';
+
+      const isCustom = state.topicMode === 'custom';
+      el.customTopicBox.classList.toggle('hidden', !isCustom);
+      el.presetTopicBox.classList.toggle('hidden', isCustom);
+
+      el.btnToggleCustom.className = isCustom
+        ? 'inline-flex items-center gap-1.5 font-black text-xs px-3 py-2.5 rounded-xl border transition-colors bg-amber-400 text-slate-950 border-amber-200'
+        : 'inline-flex items-center gap-1.5 font-bold text-xs px-3 py-2.5 rounded-xl border transition-colors bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200';
+
+      el.topicIdBadge.textContent = topic.isAiGenerated ? '✨ AI予想' : 'THEME #' + topic.id;
+      el.topicIdBadge.className = topic.isAiGenerated
+        ? 'text-[11px] font-mono font-black px-2 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/40'
+        : 'text-[11px] font-mono font-black px-2 py-0.5 rounded bg-slate-800 text-cyan-300';
+      el.topicCatBadge.textContent = topic.category;
+      el.topicRankBadge.textContent = topic.badge;
+      el.topicTitle.textContent = topic.title;
+      el.topicQuestion.textContent = topic.question;
+
+      el.hintsPanel.classList.toggle('hidden', !state.showHints);
+      el.hintBtnLabel.textContent = state.showHints
+        ? 'アイデアのヒントを隠す'
+        : '日本語でも浮かばないときは？（発想ヒントを見る）';
+
+      el.hintsList.innerHTML = (topic.jpHints || []).map(h => `
+        <li class="text-xs sm:text-sm text-amber-100 flex items-start gap-2">
+          <span class="text-amber-400 font-black">•</span>
+          <span>${escapeHtml(h)}</span>
+        </li>
+      `).join('');
+    }
+
+    function renderTopicPicker() {
+      el.categoryTabs.innerHTML = TOPIC_CATEGORIES.map(cat => {
+        const active = cat === state.selectedCategory;
+        const cls = active
+          ? 'bg-cyan-500 text-slate-950 border-cyan-300 font-black'
+          : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white font-bold';
+        return `<button type="button" data-cat="${escapeHtml(cat)}" class="px-2.5 py-1.5 rounded-lg text-xs border transition-colors ${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      const allTopics = getAllTopics();
+      const filtered = allTopics.filter(t => state.selectedCategory === 'すべて' || t.category === state.selectedCategory);
+      el.topicGrid.innerHTML = filtered.map(t => {
+        const active = t.id === state.currentTopicId;
+        const cls = active
+          ? 'bg-cyan-950/70 border-cyan-400 text-white font-black'
+          : t.isAiGenerated
+            ? 'bg-fuchsia-950/30 border-fuchsia-500/40 hover:border-fuchsia-300 text-fuchsia-100 font-bold'
+            : 'bg-slate-900/80 border-slate-800 hover:border-slate-600 text-slate-300 font-bold';
+        const tagHtml = t.isAiGenerated
+          ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-fuchsia-500/30 text-fuchsia-200">✨ AI新問</span>'
+          : `<span class="text-[10px] font-mono text-cyan-400">#${t.id}</span>`;
+        const delBtn = t.isAiGenerated
+          ? `<button type="button" data-del-ai-topic="${t.id}" class="ml-auto text-[10px] text-slate-400 hover:text-rose-400 px-2 py-2 rounded" title="このAIお題を削除">✕</button>`
+          : '';
+        return `
+          <div class="rounded-xl border text-xs transition-all flex items-start ${cls}">
+            <button type="button" data-topic-id="${t.id}" class="text-left p-3 flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                ${tagHtml}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">${escapeHtml(t.category)}</span>
+              </div>
+              <div class="truncate">${escapeHtml(t.title)}</div>
+            </button>
+            ${delBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLevelButtons() {
+      const easy = state.levelStyle === 'easy';
+      el.btnLevelEasy.className = easy
+        ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-all bg-emerald-500 text-slate-950'
+        : 'px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-all text-slate-400 hover:text-white';
+      el.btnLevelStandard.className = !easy
+        ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-all bg-cyan-500 text-slate-950'
+        : 'px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-all text-slate-400 hover:text-white';
+    }
+
+    function renderMicUi() {
+      if (state.isListening) {
+        el.btnMic.className =
+          'relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center transition-all duration-300 shadow-2xl bg-gradient-to-br from-rose-500 to-red-600 text-white scale-105 shadow-[0_0_50px_rgba(244,63,94,0.65)]';
+        el.micPing.classList.remove('hidden');
+        el.micIcon.textContent = '⏹️';
+        el.micBtnLabel.textContent = '録音停止';
+        el.micStatusText.className = 'text-xs text-rose-300 font-black leading-relaxed';
+        el.micStatusText.textContent = '🔴 聞き取り中… そのまま日本語で話してください（話し終わったらもう一度タップ）';
+      } else {
+        el.btnMic.className =
+          'relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center transition-all duration-300 shadow-2xl bg-gradient-to-br from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 hover:scale-105 shadow-[0_0_35px_rgba(34,211,238,0.35)]';
+        el.micPing.classList.add('hidden');
+        el.micIcon.textContent = '🎙️';
+        el.micBtnLabel.textContent = '日本語で話す';
+        el.micStatusText.className = 'text-xs text-slate-400 leading-relaxed';
+      }
+    }
+
+    function renderEssayDisplay() {
+      if (!state.result) return;
+      const text = state.result.englishEssay || '';
+      if (!state.cloakMode) {
+        el.essayDisplay.innerHTML = `<p class="leading-relaxed">${escapeHtml(text)}</p>`;
+        return;
+      }
+
+      const tokens = text.split(/(\s+)/);
+      let wordCounter = 0;
+      const html = tokens.map((tok, i) => {
+        if (/^\s+$/.test(tok)) return tok;
+        wordCounter += 1;
+        const clean = tok.replace(/[^A-Za-z]/g, '');
+        const shouldMask = clean.length >= 4 && wordCounter % 3 === 0;
+        if (!shouldMask) return `<span>${escapeHtml(tok)}</span>`;
+        const isRev = !!state.revealedWordIdxs[i];
+        const cls = isRev
+          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+          : 'bg-amber-400/20 border-amber-400/70 text-amber-300 hover:bg-amber-400/30';
+        const label = isRev ? tok : clean[0] + '_'.repeat(Math.min(clean.length - 1, 5));
+        return `<button type="button" data-cloak-idx="${i}" class="inline-block mx-0.5 px-2 py-0.5 rounded-lg border text-base sm:text-xl font-mono transition-all align-baseline ${cls}">${escapeHtml(label)}</button>`;
+      }).join('');
+      el.essayDisplay.innerHTML = `<p class="leading-loose">${html}</p>`;
+    }
+
+    function renderSpeakButtons() {
+      const playingNormal = state.isSpeaking && state.speakingRate === 0.92;
+      const playingSlow = state.isSpeaking && state.speakingRate === 0.72;
+
+      el.btnSpeakNormal.textContent = playingNormal ? '⏹ 停止' : '🔊 英語を聴く（標準）';
+      el.btnSpeakNormal.className = playingNormal
+        ? 'inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-black text-xs transition-all bg-rose-500 text-white'
+        : 'inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-black text-xs transition-all bg-emerald-500 hover:bg-emerald-400 text-slate-950';
+
+      el.btnSpeakSlow.textContent = playingSlow ? '⏹ 停止' : '🐢 ゆっくり聴く (0.72x)';
+      el.btnSpeakSlow.className = playingSlow
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs border transition-all bg-rose-500 border-rose-400 text-white'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs border transition-all bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200';
+
+      el.btnToggleCloak.textContent = state.cloakMode ? '👁 穴埋め暗記中（タップで表示）' : '🙈 穴埋め暗記モード';
+      el.btnToggleCloak.className = state.cloakMode
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-black text-xs border transition-all bg-amber-400 text-slate-950 border-amber-200'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs border transition-all bg-slate-900 hover:bg-slate-800 border-slate-700 text-amber-300';
+    }
+
+    function renderResult() {
+      const r = state.result;
+      if (!r) {
+        el.resultSection.classList.add('hidden');
+        return;
+      }
+      el.resultSection.classList.remove('hidden');
+
+      const inRange = r.wordCount >= 30 && r.wordCount <= 40;
+      el.wordCountBadge.textContent = r.wordCount + ' 語' + (inRange ? '（30〜40語クリア！）' : '');
+      el.wordCountBadge.className = inRange
+        ? 'font-mono text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-full border bg-emerald-500/20 border-emerald-400 text-emerald-300'
+        : 'font-mono text-xs sm:text-sm font-black px-3.5 py-1.5 rounded-full border bg-amber-500/20 border-amber-400 text-amber-300';
+
+      el.encouragementText.textContent = r.encouragement || '';
+      el.jpTranslationText.textContent = r.japaneseTranslation || '';
+      el.origJpText.textContent = r.originalJapanese || '';
+      el.simplifiedJpText.textContent = r.simplifiedJapanese || '';
+
+      el.conversionTipsList.innerHTML = (r.conversionTips || []).map(tip => `
+        <li class="text-xs text-slate-300 flex items-start gap-2 leading-relaxed">
+          <span class="text-amber-400 font-black">★</span>
+          <span>${escapeHtml(tip)}</span>
+        </li>
+      `).join('');
+
+      el.grammarPointsGrid.innerHTML = (r.grammarPoints || []).map(gp => `
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="font-mono font-black text-cyan-300 text-xs sm:text-sm">${escapeHtml(gp.phrase)}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-emerald-300">${escapeHtml(gp.grammar)}</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(gp.explanation)}</p>
+        </div>
+      `).join('');
+
+      renderEssayDisplay();
+      renderSpeakButtons();
+    }
+
+    function renderHistory() {
+      el.historyCount.textContent = String(state.historyList.length);
+      if (state.historyList.length === 0) {
+        el.historyListContainer.innerHTML =
+          '<p class="text-xs text-slate-400 py-4 text-center">まだ履歴はありません。日本語で話して最初の1文を作ってみましょう！</p>';
+        return;
+      }
+      el.historyListContainer.innerHTML = state.historyList.map(item => `
+        <div class="bg-slate-950/90 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-3.5 flex items-start justify-between gap-3 transition-colors">
+          <button type="button" data-hist-open="${item.id}" class="text-left flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-[11px] font-mono text-slate-400">${escapeHtml(item.createdAt)}</span>
+              <span class="text-xs font-black text-cyan-300 truncate">${escapeHtml(item.topicTitle)}</span>
+              <span class="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${item.wordCount}語</span>
+            </div>
+            <p class="text-xs text-slate-300 truncate">${escapeHtml(item.englishEssay)}</p>
+          </button>
+          <button type="button" data-hist-del="${item.id}" class="p-2 text-slate-500 hover:text-rose-400 text-xs font-bold shrink-0" title="削除">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // --- マイク録音処理 ---
+    function stopMic() {
+      if (recognition) {
+        try {
+          recognition.onend = null;
+          recognition.stop();
+        } catch (e) {}
+        recognition = null;
+      }
+      state.isListening = false;
+      interimBuffer = '';
+      el.interimBox.classList.add('hidden');
+      el.interimBox.textContent = '';
+      renderMicUi();
+    }
+
+    function toggleMic() {
+      if (state.isListening) {
+        stopMic();
+        el.micStatusText.textContent = '音声入力を終了しました。必要なら文字を少し直してから変換ボタンを押してください！';
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        el.micStatusText.textContent = '※お使いのブラウザは音声入力に対応していません。下の入力欄に日本語をキーボード入力して使えます。';
+        return;
+      }
+
+      stopEnglishSpeech();
+      showError('');
+
+      try {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ja-JP';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+          state.isListening = true;
+          renderMicUi();
+        };
+
+        recognition.onresult = (event) => {
+          let finalChunk = '';
+          let interimChunk = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalChunk += transcript;
+            } else {
+              interimChunk += transcript;
+            }
+          }
+          if (finalChunk) {
+            const cur = el.japaneseInput.value;
+            const sep = cur && !/[。、！？\s]$/.test(cur) ? '。' : '';
+            el.japaneseInput.value = cur + sep + finalChunk;
+            updateClearButtonVisibility();
+          }
+          interimBuffer = interimChunk;
+          if (interimChunk) {
+            el.interimBox.classList.remove('hidden');
+            el.interimBox.textContent = '認識中：' + interimChunk;
+          } else {
+            el.interimBox.classList.add('hidden');
+          }
+        };
+
+        recognition.onerror = (event) => {
+          stopMic();
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            el.micStatusText.textContent = '⚠ マイクの使用が許可されていません。ブラウザの設定でマイクを許可するか、下の欄に日本語を入力してください。';
+          } else if (event.error === 'no-speech') {
+            el.micStatusText.textContent = '音声が聞こえませんでした。もう一度マイクを押して少し大きめの声で話してみてください。';
+          } else {
+            el.micStatusText.textContent = '音声認識が一時停止しました。もう一度マイクを押すか、テキスト入力で続けられます。';
+          }
+        };
+
+        recognition.onend = () => {
+          stopMic();
+        };
+
+        recognition.start();
+      } catch (e) {
+        stopMic();
+        el.micStatusText.textContent = 'マイクの起動に失敗しました。下のテキスト欄に直接日本語を入力してお使いください。';
+      }
+    }
+
+    // --- 英語読み上げ処理 ---
+    function stopEnglishSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      state.isSpeaking = false;
+      renderSpeakButtons();
+    }
+
+    function speakEnglish(rate) {
+      if (!state.result || !state.result.englishEssay) return;
+      if (!('speechSynthesis' in window)) {
+        showError('お使いのブラウザは英語の音声読み上げに対応していません。');
+        return;
+      }
+      if (state.isSpeaking && state.speakingRate === rate) {
+        stopEnglishSpeech();
+        return;
+      }
+      stopEnglishSpeech();
+      state.speakingRate = rate;
+      try {
+        const utt = new SpeechSynthesisUtterance(state.result.englishEssay);
+        utt.lang = 'en-US';
+        utt.rate = rate;
+        utt.onend = () => {
+          state.isSpeaking = false;
+          renderSpeakButtons();
+        };
+        utt.onerror = () => {
+          state.isSpeaking = false;
+          renderSpeakButtons();
+        };
+        state.isSpeaking = true;
+        renderSpeakButtons();
+        window.speechSynthesis.speak(utt);
+      } catch (e) {
+        state.isSpeaking = false;
+        renderSpeakButtons();
+      }
+    }
+
+    // --- ローディングUI制御 ---
+    function setGeneratingTopicUi(loading) {
+      state.isGeneratingTopic = loading;
+      el.btnAiNewTopic.disabled = loading;
+      el.aiTopicSpinner.classList.toggle('hidden', !loading);
+      el.aiTopicBtnLabel.textContent = loading
+        ? 'AIが福岡入試の新問を作成中...'
+        : '✨ AIで福岡入試お題を追加';
+    }
+
+    function setGeneratingUi(loading, customMsg) {
+      state.isGenerating = loading;
+      el.btnGenerate.disabled = loading;
+      el.genSpinner.classList.toggle('hidden', !loading);
+      el.genBtnText.textContent = loading
+        ? (customMsg || '中学英語（30〜40語）へ自動変換中...')
+        : '✨ 中学英語だけで【30〜40語】の英作文に変換する →';
+    }
+
+    async function handleGenerateAiTopic() {
+      if (state.isGeneratingTopic) return;
+      stopMic();
+      stopEnglishSpeech();
+      showAiTopicNotice('', false);
+
+      setGeneratingTopicUi(true);
+      const existingTitles = getAllTopics().map(t => t.title);
+
+      try {
+        const res = await callGasBackend('generateTopic', {
+          category: state.selectedCategory,
+          existingTitles: existingTitles
+        });
+        setGeneratingTopicUi(false);
+        if (!res || !res.success || !res.data) {
+          showAiTopicNotice('⚠ ' + ((res && res.error) || 'AIお題の生成に失敗しました。もう一度お試しください。'), true);
+          return;
+        }
+        const newTopic = res.data;
+        state.aiTopics.unshift(newTopic);
+        saveAiTopicsLocal();
+        state.topicMode = 'preset';
+        state.currentTopicId = newTopic.id;
+        state.showHints = false;
+        state.result = null;
+        el.japaneseInput.value = '';
+        updateClearButtonVisibility();
+        el.topicPickerPanel.classList.add('hidden');
+        renderCurrentTopic();
+        renderTopicPicker();
+        renderResult();
+        showAiTopicNotice('✨ 福岡県公立入試の新しい予想お題「' + newTopic.title + '」をAIが追加しました！（テーマ一覧にも保存されました）', false);
+      } catch (err) {
+        setGeneratingTopicUi(false);
+        if (err && err.message === 'GAS_URL_NOT_SET') {
+          el.gasSettingsPanel.classList.remove('hidden');
+          showAiTopicNotice('⚠ 先に上部の「⚙️ GAS接続設定」から、デプロイしたGASのウェブアプリURLを登録してください。', true);
+        } else {
+          showAiTopicNotice('⚠ サーバー通信エラー：' + (err && err.message ? err.message : String(err)), true);
+        }
+      }
+    }
+
+    async function handleGenerate() {
+      if (state.isGenerating) return;
+      const combinedJapanese = (el.japaneseInput.value + (interimBuffer || '')).trim();
+      stopMic();
+      stopEnglishSpeech();
+      showError('');
+
+      if (!combinedJapanese) {
+        showError('まずはマイクで日本語を話すか、入力欄に日本語で思いついたことを入力してください！');
+        return;
+      }
+
+      const topic = getCurrentTopic();
+      const isCustom = state.topicMode === 'custom';
+      const activeQuestion = isCustom
+        ? (el.customTopicInput.value.trim() || '自由テーマ（30語〜40語の英作文）')
+        : (topic.title + '：' + topic.question);
+      const topicTitle = isCustom
+        ? (el.customTopicInput.value.trim().slice(0, 36) || 'オリジナルお題')
+        : topic.title;
+
+      setGeneratingUi(true);
+      state.cloakMode = false;
+      state.revealedWordIdxs = {};
+
+      try {
+        const res = await callGasBackend('generateEssay', {
+          question: activeQuestion,
+          topicTitle: topicTitle,
+          japaneseInput: combinedJapanese,
+          levelStyle: state.levelStyle
+        });
+        setGeneratingUi(false);
+        if (!res || !res.success || !res.data) {
+          showError((res && res.error) || '英作文の生成に失敗しました。もう一度お試しください。');
+          return;
+        }
+        state.result = res.data;
+        state.historyList.unshift(Object.assign({ id: Date.now() }, res.data));
+        state.historyList = state.historyList.slice(0, 20);
+        saveHistory();
+        renderHistory();
+        renderResult();
+        el.resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        setGeneratingUi(false);
+        if (err && err.message === 'GAS_URL_NOT_SET') {
+          el.gasSettingsPanel.classList.remove('hidden');
+          el.gasSettingsPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showError('先に上部の「⚙️ GAS接続設定」から、デプロイしたGASのウェブアプリURLを保存してください。');
+        } else {
+          showError('サーバー通信エラー：' + (err && err.message ? err.message : String(err)));
+        }
+      }
+    }
+
+    // --- イベントリスナー登録 ---
+    el.btnToggleGasSettings.addEventListener('click', () => {
+      el.gasSettingsPanel.classList.toggle('hidden');
+      el.gasUrlInput.value = getGasApiUrl();
+    });
+
+    el.btnCloseGasSettings.addEventListener('click', () => {
+      el.gasSettingsPanel.classList.add('hidden');
+    });
+
+    el.btnSaveGasUrl.addEventListener('click', async () => {
+      const url = el.gasUrlInput.value.trim();
+      if (!url) {
+        try { localStorage.removeItem(GAS_URL_STORAGE_KEY); } catch (e) {}
+        updateGasConnectionBadge();
+        showGasFeedback('URLをクリアしました。', false);
+        return;
+      }
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) {
+        showGasFeedback('⚠ GASのウェブアプリURL（https://script.google.com/macros/s/.../exec）を正しく入力してください。', true);
+        return;
+      }
+      try {
+        localStorage.setItem(GAS_URL_STORAGE_KEY, url);
+      } catch (e) {}
+      updateGasConnectionBadge();
+      showGasFeedback('接続テスト中...', false);
+
+      try {
+        const res = await callGasBackend('ping', {});
+        if (res && res.success) {
+          showGasFeedback('✅ ' + (res.message || '接続に成功しました！'), !res.hasApiKey);
+          syncAiTopicsFromServer();
+        } else {
+          showGasFeedback('⚠ ' + ((res && res.error) || '接続テストに失敗しました。'), true);
+        }
+      } catch (err) {
+        showGasFeedback('⚠ 接続エラー：' + (err && err.message ? err.message : String(err)), true);
+      }
+    });
+
+    el.btnToggleHistory.addEventListener('click', () => {
+      el.historyPanel.classList.toggle('hidden');
+    });
+
+    el.btnCloseHistory.addEventListener('click', () => {
+      el.historyPanel.classList.add('hidden');
+    });
+
+    el.historyListContainer.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-hist-del]');
+      if (delBtn) {
+        const id = Number(delBtn.getAttribute('data-hist-del'));
+        state.historyList = state.historyList.filter(x => x.id !== id);
+        saveHistory();
+        renderHistory();
+        return;
+      }
+      const openBtn = e.target.closest('[data-hist-open]');
+      if (openBtn) {
+        const id = Number(openBtn.getAttribute('data-hist-open'));
+        const item = state.historyList.find(x => x.id === id);
+        if (!item) return;
+        state.result = item;
+        state.cloakMode = false;
+        state.revealedWordIdxs = {};
+        el.japaneseInput.value = item.originalJapanese || '';
+        updateClearButtonVisibility();
+        el.historyPanel.classList.add('hidden');
+        renderResult();
+      }
+    });
+
+    el.btnAiNewTopic.addEventListener('click', handleGenerateAiTopic);
+
+    el.btnShuffleTopic.addEventListener('click', () => {
+      stopMic();
+      stopEnglishSpeech();
+      showAiTopicNotice('', false);
+      const allTopics = getAllTopics();
+      const filtered = allTopics.filter(t => state.selectedCategory === 'すべて' || t.category === state.selectedCategory);
+      const pool = filtered.length > 1 ? filtered.filter(t => t.id !== state.currentTopicId) : allTopics;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      state.topicMode = 'preset';
+      state.currentTopicId = picked.id;
+      state.showHints = false;
+      state.result = null;
+      el.japaneseInput.value = '';
+      updateClearButtonVisibility();
+      showError('');
+      renderCurrentTopic();
+      renderTopicPicker();
+      renderResult();
+    });
+
+    el.btnTogglePicker.addEventListener('click', () => {
+      state.topicMode = 'preset';
+      el.topicPickerPanel.classList.toggle('hidden');
+      renderCurrentTopic();
+      renderTopicPicker();
+    });
+
+    el.btnToggleCustom.addEventListener('click', () => {
+      state.topicMode = state.topicMode === 'custom' ? 'preset' : 'custom';
+      el.topicPickerPanel.classList.add('hidden');
+      renderCurrentTopic();
+    });
+
+    el.categoryTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      state.selectedCategory = btn.getAttribute('data-cat');
+      renderTopicPicker();
+    });
+
+    el.topicGrid.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-del-ai-topic]');
+      if (delBtn) {
+        const delId = Number(delBtn.getAttribute('data-del-ai-topic'));
+        state.aiTopics = state.aiTopics.filter(t => t.id !== delId);
+        saveAiTopicsLocal();
+        if (state.currentTopicId === delId) {
+          state.currentTopicId = 1;
+          renderCurrentTopic();
+        }
+        renderTopicPicker();
+        return;
+      }
+      const btn = e.target.closest('[data-topic-id]');
+      if (!btn) return;
+      state.currentTopicId = Number(btn.getAttribute('data-topic-id'));
+      state.showHints = false;
+      state.result = null;
+      showAiTopicNotice('', false);
+      el.topicPickerPanel.classList.add('hidden');
+      renderCurrentTopic();
+      renderTopicPicker();
+      renderResult();
+    });
+
+    el.btnToggleHints.addEventListener('click', () => {
+      state.showHints = !state.showHints;
+      renderCurrentTopic();
+    });
+
+    el.btnUseSampleJp.addEventListener('click', () => {
+      stopMic();
+      const topic = getCurrentTopic();
+      el.japaneseInput.value = topic.sampleSpokenJp || '';
+      updateClearButtonVisibility();
+      showError('');
+    });
+
+    el.btnLevelEasy.addEventListener('click', () => {
+      state.levelStyle = 'easy';
+      renderLevelButtons();
+    });
+
+    el.btnLevelStandard.addEventListener('click', () => {
+      state.levelStyle = 'standard';
+      renderLevelButtons();
+    });
+
+    el.btnMic.addEventListener('click', toggleMic);
+
+    el.japaneseInput.addEventListener('input', updateClearButtonVisibility);
+
+    el.btnClearJp.addEventListener('click', () => {
+      stopMic();
+      el.japaneseInput.value = '';
+      updateClearButtonVisibility();
+      showError('');
+    });
+
+    el.btnGenerate.addEventListener('click', handleGenerate);
+
+    el.btnSpeakNormal.addEventListener('click', () => speakEnglish(0.92));
+    el.btnSpeakSlow.addEventListener('click', () => speakEnglish(0.72));
+
+    el.btnToggleCloak.addEventListener('click', () => {
+      state.cloakMode = !state.cloakMode;
+      state.revealedWordIdxs = {};
+      renderEssayDisplay();
+      renderSpeakButtons();
+    });
+
+    el.essayDisplay.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cloak-idx]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-cloak-idx'));
+      state.revealedWordIdxs[idx] = !state.revealedWordIdxs[idx];
+      renderEssayDisplay();
+    });
+
+    el.btnCopyEssay.addEventListener('click', () => {
+      if (!state.result || !state.result.englishEssay) return;
+      const text = state.result.englishEssay;
+      const onCopied = () => {
+        el.btnCopyEssay.textContent = '✓ コピー済';
+        setTimeout(() => { el.btnCopyEssay.textContent = '📋 コピー'; }, 2000);
+      };
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        onCopied();
+      } catch (e) {}
+    });
+
+    // --- 初期化 ---
+    (function init() {
+      if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+        el.micStatusText.textContent = '※このブラウザはマイク入力非対応のため、下の欄に日本語をキーボード入力して変換してください。';
+      }
+      updateGasConnectionBadge();
+      loadAiTopicsLocal();
+      renderCurrentTopic();
+      renderTopicPicker();
+      renderLevelButtons();
+      updateClearButtonVisibility();
+      loadHistory();
+      syncAiTopicsFromServer();
+    })();
+  </script>
+</body>
+</html>
